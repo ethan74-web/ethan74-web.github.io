@@ -26,7 +26,7 @@ nav b{font:800 18px "Red Hat Display",sans-serif;margin-right:auto}
 nav a{text-decoration:none;color:var(--soft);padding:14px 0;font-weight:500}
 nav a:hover{color:var(--ink)}
 header{position:relative;min-height:min(86svh,860px);display:grid;align-items:end;background:var(--deep)}
-header img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 45%}
+header img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;color:transparent}
 header::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,7,12,.92),rgba(10,7,12,.25) 55%,rgba(10,7,12,0))}
 header>div{position:relative;z-index:1;padding-block:40px;display:grid;gap:14px}
 h1{font-size:clamp(44px,8vw,92px);font-weight:800;letter-spacing:-.02em}
@@ -45,6 +45,10 @@ header button{justify-self:start;min-height:44px;border:0;border-radius:22px;pad
 #g span{position:absolute;inset:auto 0 0;padding:44px 14px 12px;background:linear-gradient(transparent,rgba(10,7,12,.88));display:grid;line-height:1.3}
 #g b{font:700 17px "Red Hat Display",sans-serif}
 #g i{font-style:normal;font-size:14px;color:var(--soft)}
+.duo{flex:1 1 100%;position:relative;display:grid;grid-template-columns:1fr 1fr;gap:4px;max-width:1320px}
+#g .duo button{max-width:none}
+.duo button::after{content:attr(data-nom);position:absolute;top:12px;left:12px;padding:5px 14px;border-radius:16px;background:rgba(10,7,12,.78);font:700 15px "Red Hat Text",sans-serif}
+#g .duo>span{pointer-events:none}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:30px 0 26px;padding:0;list-style:none}
 .steps img{width:100%}
@@ -83,9 +87,10 @@ dialog[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
 .cap p{font-size:15px;color:var(--soft);max-width:none}
 .cap nav{all:unset;display:flex;flex-wrap:wrap;gap:8px}
 .cap button[hidden]{display:none}
+.cap #alt{background:var(--rose);color:#23070b;font-weight:700}
 .cap button{min-width:48px;min-height:44px;border:0;border-radius:22px;padding:0 16px;background:var(--field);color:var(--ink);font:500 16px "Red Hat Text",sans-serif;cursor:pointer}
 @media(max-width:820px){.vues{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}header{min-height:78svh}}
-@media(max-width:520px){.vol .l,.vol .mb{display:none}html{scroll-padding-top:118px}nav b{width:100%;padding-top:10px}nav a{padding:8px 0 12px}dl div{grid-template-columns:minmax(0,1fr)}#g button{max-width:none}}
+@media(max-width:520px){.duo{grid-template-columns:1fr}.vol .l,.vol .mb{display:none}html{scroll-padding-top:118px}nav b{width:100%;padding-top:10px}nav a{padding:8px 0 12px}dl div{grid-template-columns:minmax(0,1fr)}#g button{max-width:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -93,11 +98,19 @@ dialog[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
 <nav class="in"><b>Ethan Gonthier</b><a href="#photos">Photos</a><a href="#traitement">Traitement</a><a href="#materiel">Matériel</a><a href="#planeur">Planeur</a><a href="#pompes">Pompes</a><a href="#stages">Stages</a><a href="#contact">Contact</a></nav>
 
 <header class="in">
-<img src="img/17-l.jpg" alt="Nébuleuse de la Rosette, en bleu et orange sur un fond d'étoiles">
+<img id="ai" alt="">
+<script>
+// Photos d'entrée, tirées au hasard à chaque visite, jamais deux fois la même de suite : [image, cadrage]
+const ENTREES=[["01","50% 45%"],["02","50% 30%"],["10","50% 45%"],["14","50% 45%"],["25","50% 40%"]];
+let avant="";try{avant=localStorage.getItem("entree")||""}catch(e){}
+const [ACCUEIL,CADRE]=(l=>l[Math.floor(Math.random()*l.length)])(ENTREES.filter(x=>x[0]!==avant));
+try{localStorage.setItem("entree",ACCUEIL)}catch(e){}
+{const i=document.getElementById("ai");i.style.objectPosition=CADRE;i.style.background=`url(img/${ACCUEIL}-s.jpg) ${CADRE}/cover`;i.src=`img/${ACCUEIL}-l.jpg`}
+</script>
 <div><h1>Ethan Gonthier</h1>
 <p>Étudiant en BUT Mesures Physiques à Annecy. Astrophotographe depuis 2021 et pilote de planeur à Challes-les-Eaux.</p>
-<small>Nébuleuse de la Rosette, 5 h de pose en bande étroite</small>
-<button id="acc">Voir en grand, en 2 versions</button></div>
+<small id="at"></small>
+<button id="acc">Voir cette photo en grand</button></div>
 </header>
 
 <main>
@@ -167,6 +180,7 @@ const GITHUB = "https://github.com/ethan74-web", LINKEDIN = "https://www.linkedi
 // [image, largeur/hauteur, type, nom, objet et constellation, poses : [filtre, nombre, secondes], note, [autre version : image, note]]
 const N="Nébuleuses",G="Galaxies",A="Étoiles et amas",S="Soleil";
 const D=[
+["17",1.525,N,"Nébuleuse de la Rosette","NGC 2244, Licorne",[["SII",17,300],["Hα",26,300],["OIII",17,300]],"Palette SHO, première version",["35","Palette SHO, nouveau traitement (Siril, StarNet2, étirement GHT)"]],
 ["28",1.119,N,"Nébuleuse du Cœur","IC 1805, Cassiopée",[],"LRGB (Siril, StarNet2, étirement GHT)"],
 ["31",1.395,N,"Nébuleuse de la Méduse","IC 443, Gémeaux",[["Hα",16,300],["Couleur au Canon",204,240]],"Hα et RGB (Siril, StarNet2, étirement GHT)"],
 ["36",1.189,G,"Triplet du Lion","M65, M66 et NGC 3628, avec sa queue de marée",[["Couleur au Canon",398,240]],"RGB (Siril, StarNet2, étirement GHT)"],
@@ -178,7 +192,6 @@ const D=[
 ["27",1.276,N,"Étoile flamboyante et Têtards","IC 405 et IC 410, Cocher",[["SII",13,300],["Hα",29,300],["OIII",17,300]],"Palette SHO (Siril, StarNet2, étirement GHT)"],
 ["25",1.045,N,"Amérique du Nord et Pélican","NGC 7000 et IC 5070, Cygne",[["SII",11,300],["Hα",77,300],["OIII",14,300]],"Palette SHO, 6 panneaux (Siril, StarNet2, étirement GHT)"],
 ["11",1.5,G,"Galaxie du Tourbillon","M51, Chiens de chasse",[["L",9,300],["Hα",42,300],["R",14,300],["G",12,300],["B",12,300]],"LRGB et Hα (Siril, StarNet2, étirement GHT)"],
-["17",1.525,N,"Nébuleuse de la Rosette","NGC 2244, Licorne",[["SII",17,300],["Hα",26,300],["OIII",17,300]],"Palette SHO, première version",["35","Palette SHO, nouveau traitement (Siril, StarNet2, étirement GHT)"]],
 ["02",1.13,N,"Dentelles du Cygne","Reste de supernova, Cygne",[["Hα",23,480],["OIII",23,480],["OIII",5,300]],"HOO (Siril, StarNet2, étirement GHT)"],
 ["01",1.488,N,"Nébuleuse du Dauphin","Sh2-308, Grand Chien",[["Hα",33,480],["OIII",33,480]],"HOO"],
 ["10",1.376,A,"Les Pléiades","M45, Taureau",[],"LRGB"],
@@ -228,20 +241,23 @@ $("z").onpointerup=e=>{if(!doigts.delete(e.pointerId))return;ecart=0;if(!doigts.
 $("z").onpointercancel=e=>{doigts.delete(e.pointerId);ecart=0};
 $("plus").onclick=()=>zoom(k*1.5);$("moins").onclick=()=>zoom(k/1.5);$("di").onload=()=>zoom(k);addEventListener("resize",()=>zoom(k));
 
-// Photo d'accueil : pas répétée dans la galerie, mais on la retrouve avec les flèches
-const ACCUEIL="17";
+// Photo d'entrée : pas répétée dans la galerie, mais on la retrouve avec les flèches
+{const x=D.find(x=>x[0]===ACCUEIL);$("ai").alt=x[3];$("at").textContent=x[3]+(sec(x)?", "+hm(sec(x))+" de pose":", "+x[4].split(",")[0])}
 let kind="Tout",list=D,cur=0;
 const draw=()=>{list=kind==="Tout"?D:D.filter(x=>x[2]===kind);
- $("g").innerHTML=list.map((x,i)=>x[0]===ACCUEIL?"":`<button data-i="${i}" style="--r:${x[1]}"><img src="img/${x[0]}-s.jpg" alt="${x[3]}" loading="${i<6?"eager":"lazy"}"><span><b>${x[3]}</b><i>${x[4]}${sec(x)?" · "+hm(sec(x)):""}${x[7]?" · 2 versions":""}</i></span></button>`).join("");
+ $("g").innerHTML=list.map((x,i)=>{if(x[0]===ACCUEIL)return"";
+ const img=n=>`<img src="img/${n}-s.jpg" alt="${x[3]}" loading="${i<6?"eager":"lazy"}">`,nom=(p="")=>`<span><b>${x[3]}</b><i>${x[4]}${sec(x)?" · "+hm(sec(x)):""}${p}</i></span>`;
+ return x[7]?`<div class="duo" style="--r:${x[1]}"><button data-i="${i}" data-nom="Version 1">${img(x[0])}</button><button data-i="${i}" data-v="1" data-nom="Version 2">${img(x[7][0])}</button>${nom(" · une photo, deux traitements")}</div>`
+ :`<button data-i="${i}" style="--r:${x[1]}">${img(x[0])}${nom()}</button>`}).join("");
  $("f").innerHTML=["Tout",N,G,A,S].map(k=>`<button aria-pressed="${k===kind}">${k}</button>`).join("")};
 $("f").onclick=e=>{const b=e.target.closest("button");if(b){kind=b.textContent;draw()}};
 // v = 1 : autre version de la même photo, même cadrage, donc le zoom ne bouge pas
 let v=0;
-const pose=()=>{const x=list[cur],y=v?[x[7][0],...x.slice(1,6),x[7][1]]:x;$("di").src=`img/${y[0]}-l.jpg`;$("di").alt=x[3];$("dt").textContent=x[3];$("dp").textContent=info(y);$("alt").hidden=!x[7]};
-const show=i=>{cur=(i+list.length)%list.length;v=0;pose();zoom(1)};
+const pose=()=>{const x=list[cur],y=v?[x[7][0],...x.slice(1,6),x[7][1]]:x;$("di").src=`img/${y[0]}-l.jpg`;$("di").alt=x[3];$("dt").textContent=x[3]+(x[7]?`, version ${v+1} sur 2`:"");$("dp").textContent=info(y);$("alt").hidden=!x[7];$("alt").textContent=`Voir la version ${2-v}`};
+const show=(i,w=0)=>{cur=(i+list.length)%list.length;v=w;pose();zoom(1)};
 $("acc").onclick=()=>{list=D;show(D.findIndex(x=>x[0]===ACCUEIL));$("d").showModal()};
 $("alt").onclick=()=>{v=1-v;pose()};
-$("g").onclick=e=>{const b=e.target.closest("button");if(b){list=kind==="Tout"?D:D.filter(x=>x[2]===kind);show(+b.dataset.i);$("d").showModal()}};
+$("g").onclick=e=>{const b=e.target.closest("button");if(b){list=kind==="Tout"?D:D.filter(x=>x[2]===kind);show(+b.dataset.i,+(b.dataset.v||0));$("d").showModal()}};
 $("vues").innerHTML=V.map((x,i)=>`<button data-i="${i}"><img src="img/${x[0]}-s.jpg" width="640" height="853" alt="${x[3]}, vu du planeur" loading="lazy">${x[3]}</button>`).join("");
 $("vues").onclick=e=>{const b=e.target.closest("button");if(b){list=V;show(+b.dataset.i);$("d").showModal()}};
 $("prev").onclick=()=>show(cur-1);$("next").onclick=()=>show(cur+1);$("close").onclick=()=>$("d").close();

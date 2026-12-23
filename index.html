@@ -74,7 +74,9 @@ footer .l a{background:#23070b;color:#fff;text-decoration:none;padding:13px 22px
 footer small{display:block;margin-top:34px;font-size:14px}
 dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;height:100%;background:#060407;color:var(--ink)}
 dialog[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
-dialog>img{width:100%;height:100%;object-fit:contain}
+#z{overflow:hidden;cursor:zoom-in;touch-action:none;user-select:none;-webkit-user-select:none}
+#z.on{cursor:grab}#z.on:active{cursor:grabbing}
+#z img{display:block;width:100%;height:100%;object-fit:contain;transform-origin:0 0;-webkit-user-drag:none}
 .cap{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;padding:14px max(3vw,16px);background:var(--bg)}
 .cap div{flex:1 1 320px;display:grid;gap:2px}
 .cap p{font-size:15px;color:var(--soft);max-width:none}
@@ -152,7 +154,7 @@ dialog>img{width:100%;height:100%;object-fit:contain}
 
 <footer class="band in" id="contact"><h2>Me contacter</h2><div class="l" id="l"></div><small>Photos © Ethan Gonthier. Merci de me demander avant de les réutiliser.</small></footer>
 
-<dialog id="d" aria-label="Photo en grand"><img id="di" alt=""><div class="cap"><div><h3 id="dt"></h3><p id="dp"></p></div><nav><button id="prev" aria-label="Photo précédente">←</button><button id="next" aria-label="Photo suivante">→</button><button id="close">Fermer</button></nav></div></dialog>
+<dialog id="d" aria-label="Photo en grand"><div id="z"><img id="di" alt="" draggable="false"></div><div class="cap"><div><h3 id="dt"></h3><p id="dp"></p></div><nav><button id="moins" aria-label="Dézoomer">−</button><button id="plus" aria-label="Zoomer">+</button><button id="prev" aria-label="Photo précédente">←</button><button id="next" aria-label="Photo suivante">→</button><button id="close">Fermer</button></nav></div></dialog>
 
 <script>
 {
@@ -162,6 +164,7 @@ const GITHUB = "https://github.com/ethan74-web", LINKEDIN = "https://www.linkedi
 // [image, largeur/hauteur, type, nom, objet et constellation, poses : [filtre, nombre, secondes], note]
 const N="Nébuleuses",G="Galaxies",A="Étoiles et amas",S="Soleil";
 const D=[
+["35",1.525,N,"Nébuleuse de la Rosette","NGC 2244, Licorne",[["SII",17,300],["Hα",26,300],["OIII",17,300]],"Palette SHO, nouveau traitement (Siril, StarNet2, étirement GHT)"],
 ["28",1.119,N,"Nébuleuse du Cœur","IC 1805, Cassiopée",[],"LRGB (Siril, StarNet2, étirement GHT)"],
 ["31",1.395,N,"Nébuleuse de la Méduse","IC 443, Gémeaux",[["Hα",16,300],["Couleur au Canon",204,240]],"Hα et RGB (Siril, StarNet2, étirement GHT)"],
 ["32",1.515,G,"Galaxies M81 et M82","Grande Ourse",[["L",12,300],["Hα",24,300],["R",6,180],["G",6,180],["B",6,180],["Couleur au Canon",210,240]],"LRGB et Hα (Siril, StarNet2, étirement GHT)"],
@@ -172,11 +175,11 @@ const D=[
 ["27",1.276,N,"Étoile flamboyante et Têtards","IC 405 et IC 410, Cocher",[["SII",13,300],["Hα",29,300],["OIII",17,300]],"Palette SHO (Siril, StarNet2, étirement GHT)"],
 ["25",1.045,N,"Amérique du Nord et Pélican","NGC 7000 et IC 5070, Cygne",[["SII",11,300],["Hα",77,300],["OIII",14,300]],"Palette SHO, 6 panneaux (Siril, StarNet2, étirement GHT)"],
 ["11",1.5,G,"Galaxie du Tourbillon","M51, Chiens de chasse",[["L",9,300],["Hα",42,300],["R",14,300],["G",12,300],["B",12,300]],"LRGB et Hα (Siril, StarNet2, étirement GHT)"],
-["17",1.525,N,"Nébuleuse de la Rosette","NGC 2244, Licorne",[["SII",17,300],["Hα",26,300],["OIII",17,300]],"Palette SHO"],
-["02",1.13,N,"Dentelles du Cygne","Reste de supernova, Cygne",[["Hα",23,480],["OIII",23,480],["OIII",5,300]],"HOO"],
+["17",1.525,N,"Nébuleuse de la Rosette","NGC 2244, Licorne",[["SII",17,300],["Hα",26,300],["OIII",17,300]],"Palette SHO, première version"],
+["02",1.13,N,"Dentelles du Cygne","Reste de supernova, Cygne",[["Hα",23,480],["OIII",23,480],["OIII",5,300]],"HOO (Siril, StarNet2, étirement GHT)"],
 ["01",1.488,N,"Nébuleuse du Dauphin","Sh2-308, Grand Chien",[["Hα",33,480],["OIII",33,480]],"HOO"],
 ["10",1.376,A,"Les Pléiades","M45, Taureau",[],"LRGB"],
-["14",1.325,N,"Nébuleuse d'Orion","M42, Orion",[],"Hα et RGB"],
+["14",1.325,N,"Nébuleuse d'Orion","M42, Orion",[],"Hα et RGB (Siril, StarNet2)"],
 ["26",.776,N,"Mosaïque d'Orion","En construction",[["Hα",175,300]],"De la Tête de Cheval à M42, il reste des panneaux à photographier"],
 ["15",1.2,N,"Nébuleuse Californie","NGC 1499, Persée",[],"Palette SHO"],
 ["08",1.5,G,"Galaxie d'Andromède","M31, Andromède",[]],
@@ -204,17 +207,35 @@ const sec=x=>x[5].reduce((a,[,n,t])=>a+n*t,0);
 const hm=s=>{const m=Math.round(s/60),h=Math.floor(m/60),r=m%60;return h?`${h} h${r?" "+String(r).padStart(2,"0"):""}`:`${r} min`};
 const info=x=>[x[4],x[6],sec(x)?hm(sec(x))+" de pose ("+x[5].map(([f,n,t])=>`${f} ${n} × ${t} s`).join(", ")+")":""].filter(Boolean).join(" · ");
 
+// Zoom de la photo en grand : molette, clic, pincement, boutons + et -, puis glisser pour se déplacer
+let k=1,zx=0,zy=0,bouge=false,ecart=0;const doigts=new Map();
+const zoom=(n,cx,cy)=>{const z=$("z"),i=$("di"),w=z.clientWidth,h=z.clientHeight,r=i.naturalWidth?Math.min(w/i.naturalWidth,h/i.naturalHeight):1;
+ n=Math.min(Math.max(n,1),Math.max(4,2/r));if(cx===undefined){cx=w/2;cy=h/2}
+ zx=cx-(cx-zx)*n/k;zy=cy-(cy-zy)*n/k;k=n;
+ const mx=Math.max(0,(i.naturalWidth*r*k-w)/2),my=Math.max(0,(i.naturalHeight*r*k-h)/2),ox=w*(1-k)/2,oy=h*(1-k)/2;
+ zx=Math.min(ox+mx,Math.max(ox-mx,zx));zy=Math.min(oy+my,Math.max(oy-my,zy));
+ i.style.transform=k>1?`translate(${zx}px,${zy}px) scale(${k})`:"";z.classList.toggle("on",k>1)};
+const ici=e=>{const b=$("z").getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+$("d").addEventListener("wheel",e=>{e.preventDefault();zoom(k*Math.exp(-Math.max(-120,Math.min(120,e.deltaY*(e.deltaMode?33:1)))*.0025),...ici(e))},{passive:false});
+$("z").onpointerdown=e=>{if(e.button)return;$("z").setPointerCapture(e.pointerId);if(!doigts.size)bouge=false;doigts.set(e.pointerId,ici(e));ecart=0};
+$("z").onpointermove=e=>{const a=doigts.get(e.pointerId);if(!a)return;const p=ici(e);
+ if(doigts.size===1){if(!bouge&&Math.hypot(p[0]-a[0],p[1]-a[1])<5)return;bouge=true;zx+=p[0]-a[0];zy+=p[1]-a[1];doigts.set(e.pointerId,p);zoom(k)}
+ else{doigts.set(e.pointerId,p);bouge=true;const[u,v]=[...doigts.values()],d=Math.hypot(u[0]-v[0],u[1]-v[1]);if(ecart)zoom(k*d/ecart,(u[0]+v[0])/2,(u[1]+v[1])/2);ecart=d}};
+$("z").onpointerup=e=>{if(!doigts.delete(e.pointerId))return;ecart=0;if(!doigts.size&&!bouge)k>1?zoom(1):zoom(2.5,...ici(e))};
+$("z").onpointercancel=e=>{doigts.delete(e.pointerId);ecart=0};
+$("plus").onclick=()=>zoom(k*1.5);$("moins").onclick=()=>zoom(k/1.5);$("di").onload=()=>zoom(k);addEventListener("resize",()=>zoom(k));
+
 let kind="Tout",list=D,cur=0;
 const draw=()=>{list=kind==="Tout"?D:D.filter(x=>x[2]===kind);
  $("g").innerHTML=list.map((x,i)=>`<button data-i="${i}" style="--r:${x[1]}"><img src="img/${x[0]}-s.jpg" alt="${x[3]}" loading="${i<6?"eager":"lazy"}"><span><b>${x[3]}</b><i>${x[4]}${sec(x)?" · "+hm(sec(x)):""}</i></span></button>`).join("");
  $("f").innerHTML=["Tout",N,G,A,S].map(k=>`<button aria-pressed="${k===kind}">${k}</button>`).join("")};
 $("f").onclick=e=>{const b=e.target.closest("button");if(b){kind=b.textContent;draw()}};
-const show=i=>{cur=(i+list.length)%list.length;const x=list[cur];$("di").src=`img/${x[0]}-l.jpg`;$("di").alt=x[3];$("dt").textContent=x[3];$("dp").textContent=info(x)};
+const show=i=>{cur=(i+list.length)%list.length;const x=list[cur];$("di").src=`img/${x[0]}-l.jpg`;$("di").alt=x[3];$("dt").textContent=x[3];$("dp").textContent=info(x);zoom(1)};
 $("g").onclick=e=>{const b=e.target.closest("button");if(b){list=kind==="Tout"?D:D.filter(x=>x[2]===kind);show(+b.dataset.i);$("d").showModal()}};
 $("vues").innerHTML=V.map((x,i)=>`<button data-i="${i}"><img src="img/${x[0]}-s.jpg" width="640" height="853" alt="${x[3]}, vu du planeur" loading="lazy">${x[3]}</button>`).join("");
 $("vues").onclick=e=>{const b=e.target.closest("button");if(b){list=V;show(+b.dataset.i);$("d").showModal()}};
 $("prev").onclick=()=>show(cur-1);$("next").onclick=()=>show(cur+1);$("close").onclick=()=>$("d").close();
-$("d").onkeydown=e=>{if(e.key==="ArrowLeft")show(cur-1);if(e.key==="ArrowRight")show(cur+1)};
+$("d").onkeydown=e=>{if(e.key==="ArrowLeft")show(cur-1);if(e.key==="ArrowRight")show(cur+1);if(!e.ctrlKey&&(e.key==="+"||e.key==="="))zoom(k*1.5);if(!e.ctrlKey&&e.key==="-")zoom(k/1.5);if(!e.ctrlKey&&e.key==="0")zoom(1)};
 draw();
 
 $("l").innerHTML=[["mailto:"+MAIL,MAIL],["CV-Ethan-Gonthier.pdf","Mon CV (PDF)"],[LINKEDIN,"LinkedIn"],[GITHUB,"GitHub"]].filter(x=>x[0]).map(([u,t])=>`<a href="${u}">${t}</a>`).join("");

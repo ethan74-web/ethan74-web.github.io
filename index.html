@@ -80,7 +80,8 @@ dialog[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
 .cap{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;padding:14px max(3vw,16px);background:var(--bg)}
 .cap div{flex:1 1 320px;display:grid;gap:2px}
 .cap p{font-size:15px;color:var(--soft);max-width:none}
-.cap nav{all:unset;display:flex;gap:8px}
+.cap nav{all:unset;display:flex;flex-wrap:wrap;gap:8px}
+.cap button[hidden]{display:none}
 .cap button{min-width:48px;min-height:44px;border:0;border-radius:22px;padding:0 16px;background:var(--field);color:var(--ink);font:500 16px "Red Hat Text",sans-serif;cursor:pointer}
 @media(max-width:820px){.vues{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}header{min-height:78svh}}
 @media(max-width:520px){.vol .l,.vol .mb{display:none}html{scroll-padding-top:118px}nav b{width:100%;padding-top:10px}nav a{padding:8px 0 12px}dl div{grid-template-columns:minmax(0,1fr)}#g button{max-width:none}}
@@ -154,19 +155,19 @@ dialog[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
 
 <footer class="band in" id="contact"><h2>Me contacter</h2><div class="l" id="l"></div><small>Photos © Ethan Gonthier. Merci de me demander avant de les réutiliser.</small></footer>
 
-<dialog id="d" aria-label="Photo en grand"><div id="z"><img id="di" alt="" draggable="false"></div><div class="cap"><div><h3 id="dt"></h3><p id="dp"></p></div><nav><button id="moins" aria-label="Dézoomer">−</button><button id="plus" aria-label="Zoomer">+</button><button id="prev" aria-label="Photo précédente">←</button><button id="next" aria-label="Photo suivante">→</button><button id="close">Fermer</button></nav></div></dialog>
+<dialog id="d" aria-label="Photo en grand"><div id="z"><img id="di" alt="" draggable="false"></div><div class="cap"><div><h3 id="dt"></h3><p id="dp"></p></div><nav><button id="alt" hidden>Autre version</button><button id="moins" aria-label="Dézoomer">−</button><button id="plus" aria-label="Zoomer">+</button><button id="prev" aria-label="Photo précédente">←</button><button id="next" aria-label="Photo suivante">→</button><button id="close">Fermer</button></nav></div></dialog>
 
 <script>
 {
 // À compléter : un lien vide n'est pas affiché sur le site.
 const GITHUB = "https://github.com/ethan74-web", LINKEDIN = "https://www.linkedin.com/in/ethan-gonthier/", MAIL = "egonthier74@gmail.com";
 
-// [image, largeur/hauteur, type, nom, objet et constellation, poses : [filtre, nombre, secondes], note]
+// [image, largeur/hauteur, type, nom, objet et constellation, poses : [filtre, nombre, secondes], note, [autre version : image, note]]
 const N="Nébuleuses",G="Galaxies",A="Étoiles et amas",S="Soleil";
 const D=[
-["35",1.525,N,"Nébuleuse de la Rosette","NGC 2244, Licorne",[["SII",17,300],["Hα",26,300],["OIII",17,300]],"Palette SHO, nouveau traitement (Siril, StarNet2, étirement GHT)"],
 ["28",1.119,N,"Nébuleuse du Cœur","IC 1805, Cassiopée",[],"LRGB (Siril, StarNet2, étirement GHT)"],
 ["31",1.395,N,"Nébuleuse de la Méduse","IC 443, Gémeaux",[["Hα",16,300],["Couleur au Canon",204,240]],"Hα et RGB (Siril, StarNet2, étirement GHT)"],
+["36",1.189,G,"Triplet du Lion","M65, M66 et NGC 3628, avec sa queue de marée",[["Couleur au Canon",398,240]],"RGB (Siril, StarNet2, étirement GHT)"],
 ["32",1.515,G,"Galaxies M81 et M82","Grande Ourse",[["L",12,300],["Hα",24,300],["R",6,180],["G",6,180],["B",6,180],["Couleur au Canon",210,240]],"LRGB et Hα (Siril, StarNet2, étirement GHT)"],
 ["33",1.576,G,"Galaxie du Moulinet","M101, Grande Ourse",[["L",26,300],["R",8,180],["G",8,180],["B",8,180],["Couleur au Canon",205,240]],"LRGB (Siril, StarNet2, étirement GHT)"],
 ["34",1.216,G,"Chaîne de Markarian","Amas de la Vierge",[["L",70,120],["R",11,120],["G",11,120],["B",12,120],["Couleur au Canon",336,240]],"LRGB, 2 panneaux (Siril, StarNet2, étirement GHT)"],
@@ -175,7 +176,7 @@ const D=[
 ["27",1.276,N,"Étoile flamboyante et Têtards","IC 405 et IC 410, Cocher",[["SII",13,300],["Hα",29,300],["OIII",17,300]],"Palette SHO (Siril, StarNet2, étirement GHT)"],
 ["25",1.045,N,"Amérique du Nord et Pélican","NGC 7000 et IC 5070, Cygne",[["SII",11,300],["Hα",77,300],["OIII",14,300]],"Palette SHO, 6 panneaux (Siril, StarNet2, étirement GHT)"],
 ["11",1.5,G,"Galaxie du Tourbillon","M51, Chiens de chasse",[["L",9,300],["Hα",42,300],["R",14,300],["G",12,300],["B",12,300]],"LRGB et Hα (Siril, StarNet2, étirement GHT)"],
-["17",1.525,N,"Nébuleuse de la Rosette","NGC 2244, Licorne",[["SII",17,300],["Hα",26,300],["OIII",17,300]],"Palette SHO, première version"],
+["17",1.525,N,"Nébuleuse de la Rosette","NGC 2244, Licorne",[["SII",17,300],["Hα",26,300],["OIII",17,300]],"Palette SHO, première version",["35","Palette SHO, nouveau traitement (Siril, StarNet2, étirement GHT)"]],
 ["02",1.13,N,"Dentelles du Cygne","Reste de supernova, Cygne",[["Hα",23,480],["OIII",23,480],["OIII",5,300]],"HOO (Siril, StarNet2, étirement GHT)"],
 ["01",1.488,N,"Nébuleuse du Dauphin","Sh2-308, Grand Chien",[["Hα",33,480],["OIII",33,480]],"HOO"],
 ["10",1.376,A,"Les Pléiades","M45, Taureau",[],"LRGB"],
@@ -227,10 +228,14 @@ $("plus").onclick=()=>zoom(k*1.5);$("moins").onclick=()=>zoom(k/1.5);$("di").onl
 
 let kind="Tout",list=D,cur=0;
 const draw=()=>{list=kind==="Tout"?D:D.filter(x=>x[2]===kind);
- $("g").innerHTML=list.map((x,i)=>`<button data-i="${i}" style="--r:${x[1]}"><img src="img/${x[0]}-s.jpg" alt="${x[3]}" loading="${i<6?"eager":"lazy"}"><span><b>${x[3]}</b><i>${x[4]}${sec(x)?" · "+hm(sec(x)):""}</i></span></button>`).join("");
+ $("g").innerHTML=list.map((x,i)=>`<button data-i="${i}" style="--r:${x[1]}"><img src="img/${x[0]}-s.jpg" alt="${x[3]}" loading="${i<6?"eager":"lazy"}"><span><b>${x[3]}</b><i>${x[4]}${sec(x)?" · "+hm(sec(x)):""}${x[7]?" · 2 versions":""}</i></span></button>`).join("");
  $("f").innerHTML=["Tout",N,G,A,S].map(k=>`<button aria-pressed="${k===kind}">${k}</button>`).join("")};
 $("f").onclick=e=>{const b=e.target.closest("button");if(b){kind=b.textContent;draw()}};
-const show=i=>{cur=(i+list.length)%list.length;const x=list[cur];$("di").src=`img/${x[0]}-l.jpg`;$("di").alt=x[3];$("dt").textContent=x[3];$("dp").textContent=info(x);zoom(1)};
+// v = 1 : autre version de la même photo, même cadrage, donc le zoom ne bouge pas
+let v=0;
+const pose=()=>{const x=list[cur],y=v?[x[7][0],...x.slice(1,6),x[7][1]]:x;$("di").src=`img/${y[0]}-l.jpg`;$("di").alt=x[3];$("dt").textContent=x[3];$("dp").textContent=info(y);$("alt").hidden=!x[7]};
+const show=i=>{cur=(i+list.length)%list.length;v=0;pose();zoom(1)};
+$("alt").onclick=()=>{v=1-v;pose()};
 $("g").onclick=e=>{const b=e.target.closest("button");if(b){list=kind==="Tout"?D:D.filter(x=>x[2]===kind);show(+b.dataset.i);$("d").showModal()}};
 $("vues").innerHTML=V.map((x,i)=>`<button data-i="${i}"><img src="img/${x[0]}-s.jpg" width="640" height="853" alt="${x[3]}, vu du planeur" loading="lazy">${x[3]}</button>`).join("");
 $("vues").onclick=e=>{const b=e.target.closest("button");if(b){list=V;show(+b.dataset.i);$("d").showModal()}};

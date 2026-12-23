@@ -32,6 +32,7 @@ header>div{position:relative;z-index:1;padding-block:40px;display:grid;gap:14px}
 h1{font-size:clamp(44px,8vw,92px);font-weight:800;letter-spacing:-.02em}
 header p{font-size:clamp(18px,2vw,22px);max-width:46ch}
 header small{color:var(--soft);font-size:15px}
+header button{justify-self:start;min-height:44px;border:0;border-radius:22px;padding:0 20px;background:var(--field);color:var(--ink);font:500 16px "Red Hat Text",sans-serif;cursor:pointer}
 .top{display:flex;flex-wrap:wrap;gap:20px 48px;align-items:end;justify-content:space-between;margin-bottom:30px}
 .top div{display:grid;gap:12px}
 .top p{color:var(--soft)}
@@ -95,7 +96,8 @@ dialog[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
 <img src="img/17-l.jpg" alt="Nébuleuse de la Rosette, en bleu et orange sur un fond d'étoiles">
 <div><h1>Ethan Gonthier</h1>
 <p>Étudiant en BUT Mesures Physiques à Annecy. Astrophotographe depuis 2021 et pilote de planeur à Challes-les-Eaux.</p>
-<small>Nébuleuse de la Rosette, 5 h de pose en bande étroite</small></div>
+<small>Nébuleuse de la Rosette, 5 h de pose en bande étroite</small>
+<button id="acc">Voir en grand, en 2 versions</button></div>
 </header>
 
 <main>
@@ -226,15 +228,18 @@ $("z").onpointerup=e=>{if(!doigts.delete(e.pointerId))return;ecart=0;if(!doigts.
 $("z").onpointercancel=e=>{doigts.delete(e.pointerId);ecart=0};
 $("plus").onclick=()=>zoom(k*1.5);$("moins").onclick=()=>zoom(k/1.5);$("di").onload=()=>zoom(k);addEventListener("resize",()=>zoom(k));
 
+// Photo d'accueil : pas répétée dans la galerie, mais on la retrouve avec les flèches
+const ACCUEIL="17";
 let kind="Tout",list=D,cur=0;
 const draw=()=>{list=kind==="Tout"?D:D.filter(x=>x[2]===kind);
- $("g").innerHTML=list.map((x,i)=>`<button data-i="${i}" style="--r:${x[1]}"><img src="img/${x[0]}-s.jpg" alt="${x[3]}" loading="${i<6?"eager":"lazy"}"><span><b>${x[3]}</b><i>${x[4]}${sec(x)?" · "+hm(sec(x)):""}${x[7]?" · 2 versions":""}</i></span></button>`).join("");
+ $("g").innerHTML=list.map((x,i)=>x[0]===ACCUEIL?"":`<button data-i="${i}" style="--r:${x[1]}"><img src="img/${x[0]}-s.jpg" alt="${x[3]}" loading="${i<6?"eager":"lazy"}"><span><b>${x[3]}</b><i>${x[4]}${sec(x)?" · "+hm(sec(x)):""}${x[7]?" · 2 versions":""}</i></span></button>`).join("");
  $("f").innerHTML=["Tout",N,G,A,S].map(k=>`<button aria-pressed="${k===kind}">${k}</button>`).join("")};
 $("f").onclick=e=>{const b=e.target.closest("button");if(b){kind=b.textContent;draw()}};
 // v = 1 : autre version de la même photo, même cadrage, donc le zoom ne bouge pas
 let v=0;
 const pose=()=>{const x=list[cur],y=v?[x[7][0],...x.slice(1,6),x[7][1]]:x;$("di").src=`img/${y[0]}-l.jpg`;$("di").alt=x[3];$("dt").textContent=x[3];$("dp").textContent=info(y);$("alt").hidden=!x[7]};
 const show=i=>{cur=(i+list.length)%list.length;v=0;pose();zoom(1)};
+$("acc").onclick=()=>{list=D;show(D.findIndex(x=>x[0]===ACCUEIL));$("d").showModal()};
 $("alt").onclick=()=>{v=1-v;pose()};
 $("g").onclick=e=>{const b=e.target.closest("button");if(b){list=kind==="Tout"?D:D.filter(x=>x[2]===kind);show(+b.dataset.i);$("d").showModal()}};
 $("vues").innerHTML=V.map((x,i)=>`<button data-i="${i}"><img src="img/${x[0]}-s.jpg" width="640" height="853" alt="${x[3]}, vu du planeur" loading="lazy">${x[3]}</button>`).join("");
